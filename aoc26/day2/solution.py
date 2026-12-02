@@ -6,10 +6,7 @@ def calc(chars: str) -> int:
     total_steps = 0
     for char in chars:
         next_pos = POSITIONS[char]
-        if next_pos == curr_pos:
-            total_steps += 6
-        else:
-            total_steps += (next_pos - curr_pos) % 6
+        total_steps += (next_pos - curr_pos) % 6 or 6
         curr_pos = next_pos
     return total_steps
 
@@ -18,7 +15,7 @@ def part1(lines: list[str]) -> None:
     print(f"Part 1: {calc(lines[0])}")
 
 
-SORT_ORDER = {"r": 0, "v": 1, "b": 2, "g": 3, "y": 4, "o": 5}
+SORT_ORDER = {char: (6 - value) % 6 for char, value in POSITIONS.items()}
 
 
 def part2(lines: list[str]) -> None:
