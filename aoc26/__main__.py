@@ -1,7 +1,7 @@
 import argparse
 from importlib import import_module
 
-from aoc26.utils import get_input
+from utils import get_input
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -29,5 +29,5 @@ if __name__ == "__main__":
 
     input = get_input(day, example, strip)
 
-    module = import_module(f"aoc26.day{day}.solution")
+    module = import_module(f"day{day}.solution")
     module.main(input)
