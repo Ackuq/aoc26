@@ -1,19 +1,13 @@
-import re
-from copy import deepcopy
-
-
 def click_button(button: str, curr: int) -> int:
-    if re.match(r"^\d+$", button):
+    if button.isdigit():
         if curr == 0:
             return int(button)
         return int(str(curr) + button)
-    if re.match(r"^\*\d$", button):
+    if button[0] == "*":
         return int(button.removeprefix("*")) * curr
-    if re.match(r"^\/\d$", button):
-        if curr == 0:
-            return 0
+    if button[0] == "/":
         return curr // int(button.removeprefix("/"))
-    if re.match(r"^\d->\d$", button):
+    if button[1:3] == "->":
         left, right = button.split("->")
         return int(str(curr).replace(left, right))
     if button == "oct":
@@ -24,22 +18,22 @@ def click_button(button: str, curr: int) -> int:
 
 
 def click_buttons(lines: list[str], part2=False) -> None:
-    buttons = lines[0].replace("[", "").replace("]", "").split(" ")
+    buttons = [line[1:-1] for line in lines[0].split(" ")]
     seen = set([0])
-    previous = deepcopy(seen)
+    next = seen.copy()
     i = 0
 
-    while previous:
-        current = set()
-        for start in previous:
+    while next:
+        current = next
+        next = set()
+        for start in current:
             for button in buttons:
                 res = click_button(button, start)
                 if res in seen or res > 9999:
                     continue
                 seen.add(res)
-                current.add(res)
+                next.add(res)
 
-        previous = current
         i += 1
         if not part2 and i == 3:
             break
