@@ -18,7 +18,7 @@ MAPPINGS: dict[str, set[Coord]] = {
 }
 
 
-def get_options(curr: tuple[int, int], grid: Grid):
+def get_options(curr: tuple[int, int], grid: Grid, part2=False):
     x, y = curr
     options = []
     for option, delta in MAPPINGS.items():
@@ -46,6 +46,28 @@ def get_options(curr: tuple[int, int], grid: Grid):
         if not works:
             continue
         options.append(option)
+
+    if part2 and len(options) > 1:
+        directions = [MAPPINGS[option] for option in options]
+        shared_directions = set.intersection(*directions)
+        if len(shared_directions) == 0:
+            return options
+        assert len(shared_directions) == 1
+        shared_direction = shared_directions.pop()
+        neighbor = (x + shared_direction[0], y + shared_direction[1])
+        visited = {curr, neighbor}
+        p = neighbor
+        while grid[p[1]][p[0]] in MAPPINGS:
+            for dx, dy in MAPPINGS[grid[p[1]][p[0]]]:
+                if (p[0] + dx, p[1] + dy) in visited:
+                    continue
+                p = (p[0] + dx, p[1] + dy)
+                visited.add(p)
+                break
+        if (abs(p[0] - x) + abs(p[1] - y)) == 1:
+            # Connecting these would cause loop, eliminate that option
+            to_remove = (p[0] - x, p[1] - y)
+            options = [option for option in options if to_remove not in MAPPINGS[option]]
 
     return options
 
@@ -76,27 +98,30 @@ def print_times(grid: Grid):
     return res
 
 
-def part1(grid: Grid) -> None:
+def fixup(grid: Grid, part2=False) -> None:
     damaged = {(x, y) for y, row in enumerate(grid) for x, char in enumerate(row) if char == "."}
     while damaged:
         new_damaged = damaged.copy()
         for current in damaged:
-            options = get_options(current, grid)
+            options = get_options(current, grid, part2)
             if len(options) == 1:
                 new_damaged.remove(current)
                 grid[current[1]][current[0]] = options[0]
-        # print_grid(grid)
         if damaged == new_damaged:
             break
         damaged = new_damaged
+
+
+def part1(grid: Grid) -> None:
+    fixup(grid)
     res = print_times(grid)
     print(f"Part 1: {res}")
 
 
 def part2(grid: Grid) -> None:
-    # Result from part 1 is kept
-    print_grid(grid)
-    pass
+    fixup(grid, part2=True)
+    res = print_times(grid)
+    print(f"Part 2: {res}")
 
 
 def main(lines: list[str]) -> None:
